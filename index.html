@@ -140,7 +140,7 @@ function showDetail(e){
  const t=+document.getElementById('t').value;
  const temp=v=>v===null?"unknown":v+" °C";
  detail.innerHTML=`<div class="big">${e.sym}</div><h2>${e.name}</h2>
- <div style="color:var(--mut)">${e.catname} · ${(e.cat==='lanthanide'||e.cat==='actinide')?'f-block':('group '+e.g)}, period ${e.p}, ${e.block}-block</div>
+ <div style="color:var(--mut)">${e.catname} · ${(e.cat==='lanthanide'||e.cat==='actinide')?('period '+e.p+', f-block'):('group '+e.g+', period '+e.p+', '+e.block+'-block')}</div>
  <dl>
  <dt>Atomic number</dt><dd>${e.z}</dd>
  <dt>Atomic weight</dt><dd>${e.w} (CIAAW 2021)</dd>
