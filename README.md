@@ -11,6 +11,7 @@ A visual exploration of every known atom in the universe: an illustrative, inter
 - Abundance heatmaps (log scale, approximate mass parts per million) for the universe, Earth's continental crust and the human body
 - Category colour view and state-at-temperature view with a temperature slider
 - Search by name, symbol or atomic number
+- Companion quiz ([quiz.html](quiz.html)): 10 questions drawn from the table's own numbers, each with an explanation and source
 - Simplified nucleosynthesis origin per element: Big Bang, cosmic-ray spallation, stellar fusion, supernovae and neutron-star mergers, or synthetic
 - Responsive for phone and desktop; no external dependencies
 
