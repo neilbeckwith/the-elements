@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>The Elements Quiz</title>
+    <meta name="description" content="Ten-question quiz on the elements, drawn from the interactive periodic table's own numbers, with explanations and sources.">
+    <style>
+      button { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef4f8;
+        --surface: #ffffff;
+        --surface-2: #dce9f2;
+        --ink: #12212e;
+        --muted: #52687a;
+        --line: #c3d5e2;
+        --accent: #0b6e99;
+        --accent-dark: #084e6e;
+        --accent-soft: #e0f0f7;
+        --good: #177245;
+        --good-bg: #dff2e6;
+        --bad: #b3372c;
+        --bad-bg: #fbe7e3;
+        --gold: #0b6e99;
+        --gold-bg: #e0f0f7;
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --surface: #161b22;
+          --surface-2: #212b36;
+          --ink: #e6edf3;
+          --muted: #9fb0c3;
+          --line: #2a3442;
+          --accent: #58a6ff;
+          --accent-dark: #9ecbff;
+          --accent-soft: #16324a;
+          --good: #6fd598;
+          --good-bg: #173a2a;
+          --bad: #ff9d8f;
+          --bad-bg: #47241f;
+          --gold: #58a6ff;
+          --gold-bg: #16324a;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 28px 18px 48px;
+      }
+
+      /* ---------- Header ---------- */
+      .masthead { margin-bottom: 22px; }
+      .masthead .over {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 6px;
+      }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 600;
+        font-size: clamp(1.9rem, 6vw, 2.6rem);
+        line-height: 1.12;
+        margin: 0 0 8px;
+      }
+      .masthead p.lede { margin: 0; color: var(--muted); font-size: 1.02rem; max-width: 34em; }
+
+      /* ---------- Status bar ---------- */
+      .status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .status .count { color: var(--muted); font-weight: 500; }
+      .status .score b { color: var(--accent-dark); font-size: 1.05rem; }
+      .track {
+        height: 8px;
+        border-radius: 99px;
+        background: var(--surface-2);
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .track .fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 99px;
+        transition: width 0.35s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .track .fill { transition: none; }
+      }
+
+      /* ---------- Card ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 26px 22px;
+      }
+      .qnum {
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 8px;
+      }
+      h2.question {
+        font-size: clamp(1.2rem, 4.5vw, 1.45rem);
+        line-height: 1.35;
+        font-weight: 650;
+        margin: 0 0 20px;
+      }
+
+      /* ---------- Options ---------- */
+      .options { display: grid; gap: 10px; }
+      .opt {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        font-size: 1rem;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 14px;
+        cursor: pointer;
+        min-height: 52px;
+      }
+      .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+      .opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .opt .letter {
+        flex: 0 0 auto;
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        background: var(--surface-2);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .opt .mark { margin-left: auto; flex: 0 0 auto; font-weight: 700; font-size: 1.05rem; }
+      .opt:disabled { cursor: default; opacity: 1; }
+      .opt.is-correct { border-color: var(--good); background: var(--good-bg); }
+      .opt.is-correct .letter { background: var(--good); color: #fff; }
+      .opt.is-correct .mark { color: var(--good); }
+      .opt.is-wrong { border-color: var(--bad); background: var(--bad-bg); }
+      .opt.is-wrong .letter { background: var(--bad); color: #fff; }
+      .opt.is-wrong .mark { color: var(--bad); }
+      .opt.is-dim { opacity: 0.55; }
+
+      /* ---------- Feedback ---------- */
+      .feedback {
+        margin-top: 18px;
+        border-radius: 12px;
+        padding: 16px 16px 14px;
+        display: none;
+      }
+      .feedback.show { display: block; }
+      .feedback.good { background: var(--good-bg); }
+      .feedback.bad { background: var(--bad-bg); }
+      .feedback .verdict { font-weight: 700; margin: 0 0 4px; font-size: 1.02rem; }
+      .feedback.good .verdict { color: var(--good); }
+      .feedback.bad .verdict { color: var(--bad); }
+      .feedback p { margin: 0 0 6px; }
+      .feedback .source { margin: 0; font-size: 0.88rem; color: var(--muted); }
+      .feedback .source b { color: var(--ink); font-weight: 600; }
+
+      /* ---------- Buttons ---------- */
+      .actions { margin-top: 20px; display: flex; justify-content: flex-end; }
+      .btn {
+        font: inherit;
+        font-weight: 650;
+        font-size: 1rem;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 26px;
+        min-height: 48px;
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) { .btn { color: #06222b; } }
+      .btn:hover { background: var(--accent-dark); }
+      @media (prefers-color-scheme: dark) { .btn:hover { background: var(--accent); filter: brightness(1.12); } }
+      .btn:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 2px; }
+      .btn[hidden] { display: none; }
+
+      /* ---------- Intro & results ---------- */
+      .intro-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0 22px;
+      }
+      .intro-meta span {
+        background: var(--surface-2);
+        border-radius: 99px;
+        padding: 6px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .intro .actions, .results .actions { justify-content: flex-start; }
+      .results { text-align: left; }
+      .results .big-score {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(3rem, 12vw, 4.2rem);
+        line-height: 1;
+        margin: 4px 0 6px;
+      }
+      .results .big-score small { font-size: 0.42em; color: var(--muted); }
+      .results .verdict-line { font-size: 1.15rem; font-weight: 650; margin: 0 0 8px; }
+      .results p.note { color: var(--muted); margin: 0; max-width: 32em; }
+      .breakdown { margin: 20px 0 4px; display: grid; gap: 8px; }
+      .breakdown .row {
+        display: flex; gap: 10px; align-items: baseline;
+        background: var(--surface-2);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.94rem;
+      }
+      .breakdown .row .tag { font-weight: 700; flex: 0 0 auto; }
+      .breakdown .row .tag.ok { color: var(--good); }
+      .breakdown .row .tag.no { color: var(--bad); }
+      .breakdown .row .ans { color: var(--muted); }
+      [hidden] { display: none !important; }
+
+      footer {
+        max-width: 680px;
+        margin: 26px auto 0;
+        padding: 0 18px 40px;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="masthead">
+        <p class="over">Chemistry</p>
+        <h1>The Elements Quiz</h1>
+        <p class="lede">Ten questions on all 118 elements, from abundance in the universe, Earth’s crust and the human body to states, melting points and where atoms come from. Every number comes from the interactive periodic table.</p>
+      </header>
+
+      <!-- Status bar (quiz + results) -->
+      <div id="statusBar" hidden>
+        <div class="status">
+          <span class="count" id="qCount">Question 1 of 10</span>
+          <span class="score">Score&nbsp;<b id="scoreVal">0</b></span>
+        </div>
+        <div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressTrack">
+          <div class="fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Intro -->
+      <section class="card intro" id="introCard">
+        <h2 class="question" style="margin-bottom:6px;">How it works</h2>
+        <p style="margin:0; color:var(--muted);">One question at a time. Pick an answer and you get the result right away, with a short explanation and the source behind it. The answer order changes every time you play.</p>
+        <div class="intro-meta">
+          <span>10 questions</span>
+          <span>4 choices each</span>
+          <span>Instant feedback</span>
+        </div>
+        <div class="actions">
+          <button class="btn" id="startBtn" type="button">Start the quiz</button>
+        </div>
+      </section>
+
+      <!-- Quiz -->
+      <section class="card" id="quizCard" hidden aria-live="off">
+        <p class="qnum" id="qTopic"></p>
+        <h2 class="question" id="qText"></h2>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite">
+          <p class="verdict" id="verdict"></p>
+          <p id="explain"></p>
+          <p class="source" id="sourceLine"></p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="nextBtn" type="button" hidden>Next question</button>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="card results" id="resultsCard" hidden>
+        <p class="qnum">Your result</p>
+        <p class="big-score"><span id="finalScore">0</span><small> / 10</small></p>
+        <p class="verdict-line" id="finalVerdict"></p>
+        <p class="note" id="finalNote"></p>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="actions" style="margin-top:22px;">
+          <button class="btn" id="againBtn" type="button">Play again</button>
+        </div>
+      </section>
+
+    </div>
+
+    <footer>
+      <p>Companion to <a href="https://neilbeckwith.github.io/the-elements/">The Elements</a>, the interactive periodic table this quiz is drawn from. Sources: Commission on Isotopic Abundances and Atomic Weights (2021); Lodders (2003); Rudnick and Gao (2014); Emsley (2011); Johnson (2019); Haynes (2016). Abundances are approximate mass fractions, as in the table.</p>
+    </footer>
+
+    <script>
+      var QUESTIONS = [
+        {
+                "topic": "Universe abundance",
+                "q": "Which element is the most abundant in the universe by mass, and about what share does it make up?",
+                "options": [
+                        "Hydrogen, about 74.1%",
+                        "Helium, about 24.5%",
+                        "Oxygen, about 1.05%",
+                        "Carbon, about 0.457%"
+                ],
+                "correct": 0,
+                "explain": "In the table\u2019s universe view, hydrogen sits at about 74.1% by mass and helium at about 24.5%, so together they make up almost everything. Oxygen (about 1.05%) and carbon (about 0.457%) follow far behind.",
+                "source": "Lodders (2003), solar-system abundances as shown in The Elements"
+        },
+        {
+                "topic": "Earth\u2019s crust",
+                "q": "Oxygen is the most abundant element in Earth\u2019s continental crust, at about 45.7% by mass. Which element is second?",
+                "options": [
+                        "Silicon, about 28.2%",
+                        "Aluminium, about 8.32%",
+                        "Iron, about 5.62%",
+                        "Calcium, about 4.17%"
+                ],
+                "correct": 0,
+                "explain": "The crust view ranks oxygen first at about 45.7% by mass and silicon second at about 28.2%. Aluminium (about 8.32%), iron (about 5.62%) and calcium (about 4.17%) follow, which is why the rocks under your feet are mostly oxygen and silicon.",
+                "source": "Rudnick and Gao (2014), continental crust composition as shown in The Elements"
+        },
+        {
+                "topic": "Human body",
+                "q": "About what share of the human body, by mass, is oxygen?",
+                "options": [
+                        "About 64.6%",
+                        "About 18.2%",
+                        "About 10.0%",
+                        "About 3.02%"
+                ],
+                "correct": 0,
+                "explain": "The human body view puts oxygen at about 64.6% by mass, ahead of carbon at about 18.2%, hydrogen at about 10.0% and nitrogen at about 3.02%. Iron, for contrast, is only about 60 parts per million, yet it does the oxygen carrying.",
+                "source": "Emsley (2011), human body abundances as shown in The Elements"
+        },
+        {
+                "topic": "State at 20 \u00b0C",
+                "q": "At 20 \u00b0C, which two elements are liquid?",
+                "options": [
+                        "Bromine and mercury",
+                        "Gallium and caesium",
+                        "Mercury and gallium",
+                        "Bromine and caesium"
+                ],
+                "correct": 0,
+                "explain": "Bromine melts at \u22127.2 \u00b0C and boils at 58.8 \u00b0C, and mercury melts at \u221238.83 \u00b0C and boils at 356.73 \u00b0C, so both are liquid at 20 \u00b0C. Gallium (melting point 29.76 \u00b0C) and caesium (28.44 \u00b0C) are still solid at 20 \u00b0C, though only just.",
+                "source": "Haynes (2016), melting and boiling points as shown in The Elements"
+        },
+        {
+                "topic": "Melting point",
+                "q": "Gallium can liquefy in a warm hand. What is its melting point in the table?",
+                "options": [
+                        "29.76 \u00b0C",
+                        "28.44 \u00b0C",
+                        "\u221238.83 \u00b0C",
+                        "97.72 \u00b0C"
+                ],
+                "correct": 0,
+                "explain": "Gallium melts at 29.76 \u00b0C, just below hand temperature, so it can liquefy in a warm hand. The other values belong to caesium (28.44 \u00b0C), mercury (\u221238.83 \u00b0C) and sodium (97.72 \u00b0C).",
+                "source": "Haynes (2016), melting points as shown in The Elements"
+        },
+        {
+                "topic": "Atomic weight",
+                "q": "What is the standard atomic weight of iron (element 26) shown in the table?",
+                "options": [
+                        "55.845",
+                        "26.982",
+                        "40.078",
+                        "196.97"
+                ],
+                "correct": 0,
+                "explain": "Iron, element 26, has a standard atomic weight of 55.845. The other values belong to aluminium (26.982), calcium (40.078) and gold (196.97).",
+                "source": "Commission on Isotopic Abundances and Atomic Weights (2021), CIAAW conventional values"
+        },
+        {
+                "topic": "Origins",
+                "q": "Beryllium and boron carry which origin label in the table?",
+                "options": [
+                        "Cosmic-ray spallation (mainly)",
+                        "Big Bang nucleosynthesis",
+                        "Stellar fusion in stars",
+                        "Synthetic: made in laboratories"
+                ],
+                "correct": 0,
+                "explain": "Beryllium and boron are labelled as mainly cosmic-ray spallation, chipped off heavier nuclei by cosmic rays. Hydrogen and helium carry the Big Bang label, carbon through iron are built by stellar fusion, and the synthetic label starts at neptunium.",
+                "source": "Johnson (2019), nucleosynthesis chart as simplified in The Elements"
+        },
+        {
+                "topic": "Origins",
+                "q": "Gold is rare partly because of how it is made. Which origin does the table give for gold?",
+                "options": [
+                        "Neutron-capture processes in supernovae and neutron-star mergers",
+                        "Stellar fusion in stars",
+                        "Big Bang nucleosynthesis",
+                        "Cosmic-ray spallation (mainly)"
+                ],
+                "correct": 0,
+                "explain": "Fusion inside stars stops at iron, because fusing iron absorbs energy instead of releasing it. Gold and other heavier elements need neutron capture in supernovae and in collisions of neutron stars, which is why gold and uranium are rare.",
+                "source": "Johnson (2019), nucleosynthesis chart as simplified in The Elements"
+        },
+        {
+                "topic": "Atomic weight",
+                "q": "Oganesson (element 118) shows its atomic weight as [294]. What do the brackets mean?",
+                "options": [
+                        "294 is the mass number of its longest-lived known isotope, and it has no standard atomic weight",
+                        "Its atomic weight is exactly 294",
+                        "It has 294 protons",
+                        "Its atomic weight is uncertain by 294"
+                ],
+                "correct": 0,
+                "explain": "Bracketed numbers such as [294] are the mass number of the longest-lived known isotope where no standard atomic weight exists. Oganesson is element 118, so it has 118 protons, and only a handful of its atoms have ever been made.",
+                "source": "Commission on Isotopic Abundances and Atomic Weights (2021), CIAAW conventional values"
+        },
+        {
+                "topic": "Melting point",
+                "q": "Which metal has the highest melting point in the table, and what is it?",
+                "options": [
+                        "Tungsten, 3422 \u00b0C",
+                        "Rhenium, 3186 \u00b0C",
+                        "Tantalum, 3017 \u00b0C",
+                        "Iron, 1538 \u00b0C"
+                ],
+                "correct": 0,
+                "explain": "Tungsten has the highest melting point of all metals, 3422 \u00b0C. Rhenium (3186 \u00b0C), tantalum (3017 \u00b0C) and iron (1538 \u00b0C) all melt sooner.",
+                "source": "Haynes (2016), melting points as shown in The Elements"
+        }
+];
+
+      var LETTERS = ["A", "B", "C", "D"];
+
+      var els = {
+        statusBar: document.getElementById("statusBar"),
+        qCount: document.getElementById("qCount"),
+        scoreVal: document.getElementById("scoreVal"),
+        progressTrack: document.getElementById("progressTrack"),
+        progressFill: document.getElementById("progressFill"),
+        introCard: document.getElementById("introCard"),
+        quizCard: document.getElementById("quizCard"),
+        resultsCard: document.getElementById("resultsCard"),
+        qTopic: document.getElementById("qTopic"),
+        qText: document.getElementById("qText"),
+        options: document.getElementById("options"),
+        feedback: document.getElementById("feedback"),
+        verdict: document.getElementById("verdict"),
+        explain: document.getElementById("explain"),
+        sourceLine: document.getElementById("sourceLine"),
+        nextBtn: document.getElementById("nextBtn"),
+        startBtn: document.getElementById("startBtn"),
+        againBtn: document.getElementById("againBtn"),
+        finalScore: document.getElementById("finalScore"),
+        finalVerdict: document.getElementById("finalVerdict"),
+        finalNote: document.getElementById("finalNote"),
+        breakdown: document.getElementById("breakdown")
+      };
+
+      var state = { deck: [], idx: 0, score: 0, answered: false, history: [] };
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function buildDeck() {
+        // Fresh deck each play: question order shuffled, and each
+        // question's four options shuffled independently.
+        return shuffle(QUESTIONS).map(function (item) {
+          var opts = item.options.map(function (text, i) {
+            return { text: text, isCorrect: i === item.correct };
+          });
+          return {
+            topic: item.topic,
+            q: item.q,
+            options: shuffle(opts),
+            correctText: item.options[item.correct],
+            explain: item.explain,
+            source: item.source
+          };
+        });
+      }
+
+      function updateStatus() {
+        els.qCount.textContent = "Question " + (state.idx + 1) + " of " + state.deck.length;
+        els.scoreVal.textContent = state.score;
+        var done = state.idx + (state.answered ? 1 : 0);
+        var pct = Math.round((done / state.deck.length) * 100);
+        els.progressFill.style.width = pct + "%";
+        els.progressTrack.setAttribute("aria-valuenow", done);
+      }
+
+      function startQuiz() {
+        state.deck = buildDeck();
+        state.idx = 0;
+        state.score = 0;
+        state.history = [];
+        els.introCard.hidden = true;
+        els.resultsCard.hidden = true;
+        els.quizCard.hidden = false;
+        els.statusBar.hidden = false;
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        var item = state.deck[state.idx];
+        state.answered = false;
+        els.qTopic.textContent = item.topic;
+        els.qText.textContent = item.q;
+        els.feedback.className = "feedback";
+        els.nextBtn.hidden = true;
+        els.nextBtn.textContent = state.idx === state.deck.length - 1 ? "See your results" : "Next question";
+        els.options.innerHTML = "";
+
+        item.options.forEach(function (opt, i) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          var letter = document.createElement("span");
+          letter.className = "letter";
+          letter.textContent = LETTERS[i];
+          var label = document.createElement("span");
+          label.textContent = opt.text;
+          var mark = document.createElement("span");
+          mark.className = "mark";
+          mark.setAttribute("aria-hidden", "true");
+          btn.appendChild(letter);
+          btn.appendChild(label);
+          btn.appendChild(mark);
+          btn.addEventListener("click", function () { answer(btn, opt); });
+          els.options.appendChild(btn);
+        });
+
+        updateStatus();
+        els.quizCard.scrollIntoView({ block: "start" });
+      }
+
+      function answer(btn, opt) {
+        if (state.answered) return;
+        state.answered = true;
+        var item = state.deck[state.idx];
+
+        var buttons = els.options.querySelectorAll(".opt");
+        buttons.forEach(function (b, i) {
+          b.disabled = true;
+          var o = item.options[i];
+          var mark = b.querySelector(".mark");
+          if (o.isCorrect) {
+            b.classList.add("is-correct");
+            mark.textContent = "✓";
+          } else if (b === btn) {
+            b.classList.add("is-wrong");
+            mark.textContent = "✕";
+          } else {
+            b.classList.add("is-dim");
+          }
+        });
+
+        if (opt.isCorrect) state.score++;
+        state.history.push({ topic: item.topic, ok: opt.isCorrect, correctText: item.correctText });
+
+        els.feedback.className = "feedback show " + (opt.isCorrect ? "good" : "bad");
+        els.verdict.textContent = opt.isCorrect ? "Correct." : "Not quite. The correct answer is highlighted above.";
+        els.explain.textContent = item.explain;
+        els.sourceLine.innerHTML = "";
+        var bEl = document.createElement("b");
+        bEl.textContent = "Source: ";
+        els.sourceLine.appendChild(bEl);
+        els.sourceLine.appendChild(document.createTextNode(item.source));
+
+        els.nextBtn.hidden = false;
+        updateStatus();
+        els.nextBtn.focus();
+      }
+
+      function next() {
+        if (state.idx < state.deck.length - 1) {
+          state.idx++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        els.quizCard.hidden = true;
+        els.resultsCard.hidden = false;
+        els.qCount.textContent = "Finished";
+        els.scoreVal.textContent = state.score;
+        els.progressFill.style.width = "100%";
+        els.progressTrack.setAttribute("aria-valuenow", state.deck.length);
+        els.finalScore.textContent = state.score;
+
+        var s = state.score;
+        var verdict, note;
+        if (s === 10) {
+          verdict = "A perfect run.";
+          note = "From hydrogen to oganesson, every answer in place. Play again and the questions and answers will come in a new order.";
+        } else if (s >= 8) {
+          verdict = "Strong work.";
+          note = "You know the periodic table well. The breakdown below shows the correct answer for anything that tripped you up.";
+        } else if (s >= 5) {
+          verdict = "A solid start.";
+          note = "You have the shape of it. Check the breakdown below for the correct answers, then try again. The order changes every play.";
+        } else {
+          verdict = "Plenty to pick up here.";
+          note = "The periodic table has a lot of moving parts. The breakdown below gives the correct answer for each question, with the sources in the quiz itself if you play again.";
+        }
+        els.finalVerdict.textContent = verdict;
+        els.finalNote.textContent = note;
+
+        els.breakdown.innerHTML = "";
+        state.history.forEach(function (h, i) {
+          var row = document.createElement("div");
+          row.className = "row";
+          var tag = document.createElement("span");
+          tag.className = "tag " + (h.ok ? "ok" : "no");
+          tag.textContent = h.ok ? "✓" : "✕";
+          var txt = document.createElement("span");
+          var strong = document.createElement("b");
+          strong.textContent = (i + 1) + ". " + h.topic + ": ";
+          txt.appendChild(strong);
+          var ans = document.createElement("span");
+          ans.className = "ans";
+          ans.textContent = h.correctText;
+          txt.appendChild(ans);
+          row.appendChild(tag);
+          row.appendChild(txt);
+          els.breakdown.appendChild(row);
+        });
+
+        els.resultsCard.scrollIntoView({ block: "start" });
+        els.againBtn.focus();
+      }
+
+      els.startBtn.addEventListener("click", startQuiz);
+      els.againBtn.addEventListener("click", startQuiz);
+      els.nextBtn.addEventListener("click", next);
+    </script>
+  </body>
+</html>
